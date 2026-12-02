@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedAssist — Digital Medication Management</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="fa-solid fa-capsules"></i></div>
+      <span class="logo-text">Med<span class="accent">Assist</span></span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <i class="fa-solid fa-chart-pie"></i><span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item nav-scanner-item" data-page="scanner" id="nav-scanner">
+        <i class="fa-solid fa-camera-retro"></i><span>Med Scanner</span><span class="nav-badge-ai">AI</span>
+      </a>
+      <a href="#" class="nav-item" data-page="medications">
+        <i class="fa-solid fa-pills"></i><span>Medications</span>
+      </a>
+      <a href="#" class="nav-item" data-page="vitals" id="nav-vitals">
+        <i class="fa-solid fa-heart-pulse"></i><span>Health Vitals</span>
+      </a>
+      <a href="#" class="nav-item" data-page="schedule">
+        <i class="fa-solid fa-calendar-check"></i><span>Schedule</span>
+      </a>
+      <a href="#" class="nav-item" data-page="history">
+        <i class="fa-solid fa-clock-rotate-left"></i><span>History</span>
+      </a>
+      <a href="#" class="nav-item" data-page="caregiver">
+        <i class="fa-solid fa-user-nurse"></i><span>Caregiver</span>
+      </a>
+      <a href="#" class="nav-item" data-page="ai-assistant">
+        <i class="fa-solid fa-robot"></i><span>AI Assistant</span>
+      </a>
+      <a href="#" class="nav-item" data-page="reports">
+        <i class="fa-solid fa-file-medical"></i><span>Reports & Share</span>
+      </a>
+      <a href="#" class="nav-item" data-page="settings">
+        <i class="fa-solid fa-gear"></i><span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-profile" onclick="openProfileModal()">
+      <div class="profile-avatar" id="sidebarAvatar">JOHN</div>
+      <div class="profile-info">
+        <span class="profile-name" id="sidebarProfileName">JOHN</span>
+        <span class="profile-role" id="sidebarProfileRole">Primary Profile</span>
+      </div>
+      <i class="fa-solid fa-users" title="Manage Profiles"></i>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+    <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    <div class="topbar-actions">
+      <!-- Profile Switcher Dropdown -->
+      <div class="profile-dropdown-wrapper">
+        <button class="profile-select-btn" id="profileSelectBtn" onclick="toggleProfileDropdown(event)" title="Switch Dependent / Family Profile">
+          <span class="profile-avatar-sm" id="topbarAvatar">JD</span>
+          <span class="profile-select-name" id="topbarProfileName">John Doe</span>
+          <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i>
+        </button>
+        <div class="profile-dropdown-menu" id="profileDropdownMenu">
+          <div class="dropdown-header">Switch Family Profile</div>
+          <div id="profileDropdownList"></div>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item-add" onclick="openAddProfileModal()">
+            <i class="fa-solid fa-user-plus"></i> Add Family Member
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Accessibility Font Size Mode Toggle -->
+      <button class="btn-icon btn-a11y" id="quickA11yBtn" onclick="cycleFontSizeMode()" title="Toggle Large Text Mode (Accessibility)">
+        <span class="a11y-label">A<span style="font-size:10px">+</span></span>
+      </button>
+
+      <!-- Emergency Caregiver SOS Button -->
+      <button class="btn-sos-topbar" id="sosBtn" onclick="triggerSOS()" title="Immediate Emergency Caregiver SOS Alert">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>SOS</span>
+      </button>
+
+      <!-- Notifications -->
+      <button class="btn-icon" id="notifBtn"><i class="fa-solid fa-bell"></i><span class="badge"
+          id="notifBadge">0</span></button>
+
+      <!-- Theme Toggle -->
+      <button class="btn-icon" id="themeToggle"><i class="fa-solid fa-moon"></i></button>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION PANEL -->
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-header"><span>Notifications</span><button
+        onclick="document.getElementById('notifPanel').classList.remove('open')"><i
+          class="fa-solid fa-xmark"></i></button></div>
+    <div id="notifList"></div>
+  </div>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" id="main">
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>Good <span id="greeting-time">Morning</span>, <span id="greeting-name">JOHN</span> 👋</h1>
+        <p class="subtitle">Here's your medication overview for today.</p>
+      </div>
+
+      <!-- Drug Interaction Safety Alert Banner -->
+      <div class="interaction-alert-banner" id="dashboardInteractionBanner" style="display:none;">
+        <div class="alert-icon-box"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div class="alert-content-box">
+          <div class="alert-headline" id="interactionBannerTitle">Potential Drug-Drug Interaction Detected</div>
+          <div class="alert-subtext" id="interactionBannerText">Two or more of your active medications may have clinical contraindications.</div>
+        </div>
+        <button class="btn-alert-action" onclick="openInteractionDetailsModal()"><i class="fa-solid fa-shield-halved"></i> Review Interactions</button>
+      </div>
+
+      <!-- One-Tap Low Supply Refill Alert Banner -->
+      <div class="refill-alert-banner" id="dashboardRefillBanner" style="display:none;">
+        <div class="alert-icon-box"><i class="fa-solid fa-box-archive"></i></div>
+        <div class="alert-content-box">
+          <div class="alert-headline" id="refillBannerTitle">Medication Supply Running Low</div>
+          <div class="alert-subtext" id="refillBannerText">One or more of your prescriptions are below refill threshold.</div>
+        </div>
+        <button class="btn-refill-action" onclick="triggerOneTapRefill()"><i class="fa-solid fa-truck-fast"></i> 1-Tap Refill</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card green">
+          <div class="stat-icon"><i class="fa-solid fa-check-circle"></i></div>
+          <div class="stat-body">
+            <span class="stat-value" id="stat-taken">0</span>
+            <span class="stat-label">Taken Today</span>
+          </div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+          <div class="stat-body">
+            <span class="stat-value" id="stat-pending">0</span>
+            <span class="stat-label">Pending</span>
+          </div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div class="stat-body">
+            <span class="stat-value" id="stat-missed">0</span>
+            <span class="stat-label">Missed</span>
+          </div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon"><i class="fa-solid fa-percent"></i></div>
+          <div class="stat-body">
+            <span class="stat-value" id="stat-adherence">0%</span>
+            <span class="stat-label">Adherence (7d)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Today's Schedule</h3><span class="date-badge" id="todayDate"></span>
+          </div>
+          <div id="todaySchedule" class="dose-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Weekly Adherence</h3>
+          </div>
+          <canvas id="adherenceChart" height="180"></canvas>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Active Medications</h3><button class="btn-small" onclick="switchPage('medications')">View All</button>
+          </div>
+          <div id="medSummary" class="med-summary-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Streak & Achievements</h3>
+            <button class="btn-small btn-celebrate" onclick="triggerCelebrationConfetti()"><i class="fa-solid fa-wand-magic-sparkles"></i> Celebrate!</button>
+          </div>
+          <div class="streak-section">
+            <div class="streak-number"><i class="fa-solid fa-fire"></i> <span id="streakCount">0</span> days</div>
+            <p class="streak-label">Current adherence streak</p>
+            <div class="badges-grid" id="achievementBadges"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DEDICATED MEDICINE SCANNER PAGE (CAMERA SPACE) ===== -->
+    <section class="page" id="page-scanner">
+      <div class="page-header">
+        <div>
+          <h1><i class="fa-solid fa-camera-retro accent-icon"></i> Medicine Camera Scanner</h1>
+          <p class="subtitle">Extract prescription label details, dosages, and safety checks automatically using computer vision OCR.</p>
+        </div>
+        <div class="header-action-group">
+          <button class="btn-secondary" onclick="resetScanner()"><i class="fa-solid fa-rotate"></i> Reset Scanner</button>
+        </div>
+      </div>
+
+      <div class="scanner-grid">
+        <!-- Camera Viewport Card -->
+        <div class="card scanner-viewport-card">
+          <div class="card-header scanner-card-header">
+            <div class="scanner-tabs">
+              <button class="scan-tab-btn active" id="tabLiveCamera" onclick="switchScanSource('camera')">
+                <i class="fa-solid fa-video"></i> Live Camera
+              </button>
+              <button class="scan-tab-btn" id="tabPhotoUpload" onclick="switchScanSource('upload')">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Upload Label Photo
+              </button>
+            </div>
+            <div class="camera-status-indicator" id="cameraStatus">
+              <span class="status-dot"></span> <span id="cameraStatusText">Camera Inactive</span>
+            </div>
+          </div>
+
+          <!-- Video Viewport Area -->
+          <div class="viewport-box" id="viewportBox">
+            <video id="scannerVideo" autoplay playsinline muted></video>
+            <canvas id="scannerCanvas" style="display:none;"></canvas>
+
+            <!-- Guide Frame & Target Laser Bar -->
+            <div class="scan-overlay" id="scanOverlay">
+              <div class="scan-reticle">
+                <div class="reticle-corner tl"></div>
+                <div class="reticle-corner tr"></div>
+                <div class="reticle-corner bl"></div>
+                <div class="reticle-corner br"></div>
+                <div class="laser-scanner-bar" id="laserBar"></div>
+              </div>
+              <div class="scan-instruction-badge" id="scanInstructionBadge">
+                Align pill bottle or prescription label within the frame
+              </div>
+            </div>
+
+            <!-- Upload Drop Zone (Alternate to live camera) -->
+            <div class="upload-dropzone" id="uploadDropzone" style="display:none;" onclick="document.getElementById('fileInputScanner').click()">
+              <i class="fa-solid fa-camera-viewfinder upload-icon"></i>
+              <h3>Click or Drag Pill Bottle Photo Here</h3>
+              <p>Accepts JPG, PNG, WEBP prescription container photos</p>
+              <input type="file" id="fileInputScanner" accept="image/*" style="display:none;" onchange="handleImageUpload(event)" />
+            </div>
+
+            <img id="capturedImagePreview" style="display:none;" class="captured-preview-img" alt="Captured Bottle" />
+          </div>
+
+          <!-- Action Controls -->
+          <div class="scanner-controls-row">
+            <button class="btn-primary btn-camera-action" id="btnStartCamera" onclick="startCamera()">
+              <i class="fa-solid fa-camera"></i> <span>Open Camera</span>
+            </button>
+            <button class="btn-primary btn-camera-action" id="btnCapturePhoto" onclick="captureAndScan()" style="display:none;">
+              <i class="fa-solid fa-bolt"></i> <span>Capture & Identify</span>
+            </button>
+            <button class="btn-secondary" id="btnSwitchCamera" onclick="switchCameraFacing()" style="display:none;">
+              <i class="fa-solid fa-camera-rotate"></i> Flip
+            </button>
+            <button class="btn-secondary" id="btnRetakePhoto" onclick="retakePhoto()" style="display:none;">
+              <i class="fa-solid fa-arrow-rotate-left"></i> Retake
+            </button>
+          </div>
+
+          <!-- Sample Pill Bottle Buttons for Instant Testing -->
+          <div class="demo-samples-row">
+            <span class="sample-label"><i class="fa-solid fa-flask"></i> Test sample pill bottle:</span>
+            <button class="sample-chip" onclick="simulateScanSample('metformin')">Metformin 500mg</button>
+            <button class="sample-chip" onclick="simulateScanSample('amoxicillin')">Amoxicillin 250mg</button>
+            <button class="sample-chip" onclick="simulateScanSample('lisinopril')">Lisinopril 10mg</button>
+            <button class="sample-chip" onclick="simulateScanSample('atorvastatin')">Atorvastatin 20mg</button>
+          </div>
+        </div>
+
+        <!-- Recognition Output & Clinical Safety Check -->
+        <div class="card scanner-results-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-microchip"></i> Recognition Analysis</h3>
+            <span class="badge" id="ocrConfidenceBadge" style="display:none;">96% Match</span>
+          </div>
+
+          <div class="results-container" id="resultsContainer">
+            <!-- Idle State -->
+            <div class="scanner-idle-state" id="scannerIdleState">
+              <i class="fa-solid fa-barcode-read"></i>
+              <h4>No label scanned yet</h4>
+              <p>Point your camera at a pill bottle label or test a sample bottle to see real-time OCR extraction and concurrent drug interaction analysis.</p>
+            </div>
+
+            <!-- OCR Progress -->
+            <div class="ocr-progress-box" id="ocrProgressBox" style="display:none;">
+              <div class="spinner-medical"></div>
+              <div class="progress-status-text" id="ocrProgressStatus">Analyzing pill bottle label with OCR...</div>
+              <div class="ocr-progress-bar">
+                <div class="ocr-progress-fill" id="ocrProgressFill" style="width: 20%;"></div>
+              </div>
+            </div>
+
+            <!-- Extracted Entity Card -->
+            <div class="extracted-details-box" id="extractedDetailsBox" style="display:none;">
+              <div class="entity-group">
+                <label>Identified Medication</label>
+                <div class="entity-value-large" id="extractedMedName">—</div>
+              </div>
+
+              <div class="entity-grid-2">
+                <div class="entity-group">
+                  <label>Strength / Dosage</label>
+                  <div class="entity-value" id="extractedDosage">—</div>
+                </div>
+                <div class="entity-group">
+                  <label>Dosage Form</label>
+                  <div class="entity-value" id="extractedForm">—</div>
+                </div>
+              </div>
+
+              <div class="entity-group">
+                <label>Instructions & Schedule</label>
+                <div class="entity-value" id="extractedInstructions">—</div>
+              </div>
+
+              <!-- Drug Interaction Safety Alert inside Scanner -->
+              <div class="interaction-check-result" id="interactionCheckResult">
+                <div class="interaction-safe-box">
+                  <i class="fa-solid fa-shield-check"></i>
+                  <span>No contraindications detected with your current scheduled medications.</span>
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="scanner-actions-btn-group">
+                <button class="btn-primary" id="btnQuickAddMed" onclick="applyScannedMedication(true)">
+                  <i class="fa-solid fa-plus-circle"></i> Add to My Medications
+                </button>
+                <button class="btn-secondary" onclick="applyScannedMedication(false)">
+                  <i class="fa-solid fa-sliders"></i> Edit Details First
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HEALTH VITALS & METRICS TRACKER PAGE ===== -->
+    <section class="page" id="page-vitals">
+      <div class="page-header">
+        <div>
+          <h1><i class="fa-solid fa-heart-pulse accent-icon"></i> Health Vitals Tracker</h1>
+          <p class="subtitle">Log daily blood pressure and blood glucose readings to track therapeutic response over time.</p>
+        </div>
+        <div class="header-action-group">
+          <button class="btn-primary" onclick="openModal('addVitalModal')"><i class="fa-solid fa-plus"></i> Log Vital Reading</button>
+        </div>
+      </div>
+
+      <!-- Vitals Telemetry Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card green">
+          <div class="stat-icon"><i class="fa-solid fa-heart"></i></div>
+          <div class="stat-body">
+            <span class="stat-value" id="vitalLatestBP">120/80</span>
+            <span class="stat-label">Blood Pressure (mmHg)</span>
+          </div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon"><i class="fa-solid fa-droplet"></i></div>
+          <div class="stat-body">
+            <span class="stat-value" id="vitalLatestGlucose">98</span>
+            <span class="stat-label">Glucose (mg/dL)</span>
+          </div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon"><i class="fa-solid fa-wave-pulse"></i></div>
+          <div class="stat-body">
+            <span class="stat-value" id="vitalLatestPulse">72</span>
+            <span class="stat-label">Resting Pulse (bpm)</span>
+          </div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+          <div class="stat-body">
+            <span class="stat-value" id="vitalClinicalStatus">Optimal</span>
+            <span class="stat-label">Clinical Status</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vitals Trend Charts Grid -->
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-chart-line"></i> Blood Pressure Trend</h3>
+            <span class="date-badge">Systolic / Diastolic</span>
+          </div>
+          <canvas id="bpChart" height="200"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-chart-area"></i> Blood Glucose Trend</h3>
+            <span class="date-badge">mg/dL Timeline</span>
+          </div>
+          <canvas id="glucoseChart" height="200"></canvas>
+        </div>
+      </div>
+
+      <!-- Vitals Recent Log Table -->
+      <div class="card mt-16">
+        <div class="card-header">
+          <h3><i class="fa-solid fa-table-list"></i> Timestamped Vitals History</h3>
+          <button class="btn-small" onclick="openModal('addVitalModal')">+ New Entry</button>
+        </div>
+        <div id="vitalsTableContainer" class="vitals-table-wrapper"></div>
+      </div>
+    </section>
+
+    <!-- ===== MEDICATIONS PAGE ===== -->
+    <section class="page" id="page-medications">
+      <div class="page-header">
+        <div>
+          <h1>Medications</h1>
+          <p class="subtitle">Manage prescriptions, track supply, and review drug-drug interaction safety.</p>
+        </div>
+        <div class="header-action-group">
+          <button class="btn-secondary" onclick="switchPage('scanner')"><i class="fa-solid fa-camera-retro"></i> Scan Bottle (Camera)</button>
+          <button class="btn-secondary" onclick="openInteractionDetailsModal()"><i class="fa-solid fa-shield-halved"></i> Check Interactions</button>
+          <button class="btn-primary" id="addMedBtn"><i class="fa-solid fa-plus"></i> Add Medication</button>
+        </div>
+      </div>
+
+      <!-- In-Page Drug Interaction Status Shield -->
+      <div id="medPageInteractionShield" class="med-interaction-shield" style="display:none;"></div>
+
+      <div class="search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="medSearch" placeholder="Search medications by name or dosage..." />
+      </div>
+      <div id="medList" class="med-cards-grid"></div>
+    </section>
+
+    <!-- ===== SCHEDULE PAGE ===== -->
+    <section class="page" id="page-schedule">
+      <div class="page-header">
+        <h1>Schedule</h1>
+      </div>
+      <div class="week-nav">
+        <button id="prevWeek"><i class="fa-solid fa-chevron-left"></i></button>
+        <span id="weekLabel"></span>
+        <button id="nextWeek"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+      <div class="week-grid" id="weekGrid"></div>
+      <div class="card mt-16">
+        <div class="card-header">
+          <h3>Schedule for <span id="selectedDayLabel">Today</span></h3>
+        </div>
+        <div id="dayScheduleList" class="dose-list"></div>
+      </div>
+    </section>
+
+    <!-- ===== HISTORY PAGE ===== -->
+    <section class="page" id="page-history">
+      <div class="page-header">
+        <h1>Medication History</h1>
+      </div>
+      <div class="filter-row">
+        <select id="historyFilter">
+          <option value="all">All</option>
+          <option value="taken">Taken</option>
+          <option value="missed">Missed</option>
+          <option value="skipped">Skipped</option>
+        </select>
+        <input type="date" id="historyDate" />
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+    <!-- ===== CAREGIVER PAGE ===== -->
+    <section class="page" id="page-caregiver">
+      <div class="page-header">
+        <h1>Caregiver Portal</h1>
+        <button class="btn-primary" id="addCaregiverBtn"><i class="fa-solid fa-plus"></i> Add Caregiver</button>
+      </div>
+      <div id="caregiverList" class="caregiver-list"></div>
+      <div class="card mt-16">
+        <div class="card-header">
+          <h3>Send Adherence Report to Caregiver</h3>
+        </div>
+        <div class="caregiver-report-form">
+          <select id="caregiverSelect">
+            <option value="">Select caregiver...</option>
+          </select>
+          <button class="btn-primary" onclick="sendReport()"><i class="fa-solid fa-paper-plane"></i> Send
+            Report</button>
+        </div>
+        <div id="reportStatus" class="report-status"></div>
+      </div>
+    </section>
+
+    <!-- ===== AI ASSISTANT PAGE ===== -->
+    <section class="page" id="page-ai-assistant">
+      <div class="page-header">
+        <h1>AI Health Assistant</h1>
+        <p class="subtitle">Ask about medications, side effects, interactions, and health tips.</p>
+      </div>
+      <div class="ai-chat-container">
+        <div class="ai-chat-messages" id="aiMessages">
+          <div class="ai-msg bot">
+            <div class="ai-avatar"><i class="fa-solid fa-robot"></i></div>
+            <div class="ai-bubble">Hello! I'm your MedAssist AI. I can help you with medication information, drug
+              interactions, dosage guidance, side effects, and general health advice. How can I assist you today?</div>
+          </div>
+        </div>
+        <div class="ai-suggestions" id="aiSuggestions">
+          <button class="suggestion-chip" onclick="sendSuggestion(this)">How does this AI chatbot work?</button>
+          <button class="suggestion-chip" onclick="sendSuggestion(this)">How is NLP used to parse
+            prescriptions?</button>
+          <button class="suggestion-chip" onclick="sendSuggestion(this)">Is my medical data private and secure?</button>
+          <button class="suggestion-chip" onclick="sendSuggestion(this)">What are common side effects of
+            Metformin?</button>
+          <button class="suggestion-chip" onclick="sendSuggestion(this)">Tips to improve medication adherence</button>
+        </div>
+        <div class="ai-input-row">
+          <input type="text" id="aiInput" placeholder="Ask about medications, interactions, side effects..." />
+          <button class="btn-primary" id="aiSendBtn" onclick="sendAIMessage()"><i
+              class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== REPORTS PAGE ===== -->
+    <section class="page" id="page-reports">
+      <div class="page-header">
+        <div>
+          <h1>Health Reports & Provider Sharing</h1>
+          <p class="subtitle">Generate encrypted no-login clinical summaries or export compliance logs for your physician.</p>
+        </div>
+        <div class="header-action-group">
+          <button class="btn-primary" onclick="openShareModal()"><i class="fa-solid fa-share-nodes"></i> Share with Doctor (No Login Link)</button>
+          <button class="btn-secondary" onclick="exportReport()"><i class="fa-solid fa-download"></i> Export PDF</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card green">
+          <div class="stat-icon"><i class="fa-solid fa-calendar-week"></i></div>
+          <div class="stat-body">
+            <span class="stat-value" id="rep-week">0%</span>
+            <span class="stat-label">This Week</span>
+          </div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon"><i class="fa-solid fa-calendar"></i></div>
+          <div class="stat-body">
+            <span class="stat-value" id="rep-month">0%</span>
+            <span class="stat-label">This Month</span>
+          </div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon"><i class="fa-solid fa-pills"></i></div>
+          <div class="stat-body">
+            <span class="stat-value" id="rep-total">0</span>
+            <span class="stat-label">Total Doses Tracked</span>
+          </div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon"><i class="fa-solid fa-xmark-circle"></i></div>
+          <div class="stat-body">
+            <span class="stat-value" id="rep-missed">0</span>
+            <span class="stat-label">Total Missed</span>
+          </div>
+        </div>
+      </div>
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>30-Day Adherence Trend</h3>
+          </div>
+          <canvas id="reportChart" height="200"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Medication Breakdown</h3>
+          </div>
+          <canvas id="medBreakdownChart" height="200"></canvas>
+        </div>
+      </div>
+      <div class="card mt-16">
+        <div class="card-header">
+          <h3>Per-Medication Adherence</h3>
+        </div>
+        <div id="perMedReport"></div>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS PAGE ===== -->
+    <section class="page" id="page-settings">
+      <div class="page-header">
+        <h1>Settings</h1>
+      </div>
+      <div class="settings-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Profile</h3>
+          </div>
+          <div class="settings-form">
+            <label>Full Name</label>
+            <input type="text" id="s-name" value="John Doe" />
+            <label>Age</label>
+            <input type="number" id="s-age" value="45" />
+            <label>Email</label>
+            <input type="email" id="s-email" value="john.doe@email.com" />
+            <label>Phone</label>
+            <input type="tel" id="s-phone" value="+91 98765 43210" />
+            <button class="btn-primary" onclick="saveSettings()">Save Profile</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Notifications</h3>
+          </div>
+          <div class="settings-form">
+            <div class="toggle-row">
+              <div><label>Push Notifications</label>
+                <p>Get reminders on your device</p>
+              </div>
+              <label class="toggle"><input type="checkbox" id="tog-push" checked /><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><label>Email Alerts</label>
+                <p>Receive daily summary emails</p>
+              </div>
+              <label class="toggle"><input type="checkbox" id="tog-email" /><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><label>Missed Dose Alerts</label>
+                <p>Alert caregiver when dose is missed</p>
+              </div>
+              <label class="toggle"><input type="checkbox" id="tog-missed" checked /><span
+                  class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><label>Refill Reminders</label>
+                <p>Alert when supply is low</p>
+              </div>
+              <label class="toggle"><input type="checkbox" id="tog-refill" checked /><span
+                  class="slider"></span></label>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Appearance</h3>
+          </div>
+          <div class="settings-form">
+            <div class="toggle-row">
+              <div><label>Dark Mode</label>
+                <p>Switch to dark theme</p>
+              </div>
+              <label class="toggle"><input type="checkbox" id="tog-dark" /><span class="slider"></span></label>
+            </div>
+            <label>Font Size</label>
+            <select id="s-font">
+              <option value="normal">Normal</option>
+              <option value="large">Large</option>
+              <option value="xlarge">Extra Large</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Data</h3>
+          </div>
+          <div class="settings-form">
+            <button class="btn-secondary" onclick="exportData()"><i class="fa-solid fa-download"></i> Export My
+              Data</button>
+            <button class="btn-danger" onclick="clearData()"><i class="fa-solid fa-trash"></i> Clear All Data</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== MODALS ===== -->
+  <!-- Add Medication Modal -->
+  <div class="modal-backdrop" id="addMedModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="medModalTitle">Add Medication</h3>
+        <button onclick="closeModal('addMedModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editMedIndex" value="-1" />
+        <div class="form-group"><label>Medication Name *</label><input type="text" id="medName"
+            placeholder="e.g., Metformin" /></div>
+        <div class="form-row">
+          <div class="form-group"><label>Dosage *</label><input type="text" id="medDosage" placeholder="e.g., 500mg" />
+          </div>
+          <div class="form-group"><label>Form</label>
+            <select id="medForm">
+              <option>Tablet</option>
+              <option>Capsule</option>
+              <option>Syrup</option>
+              <option>Injection</option>
+              <option>Drops</option>
+              <option>Inhaler</option>
+              <option>Patch</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label>Frequency</label>
+          <select id="medFrequency">
+            <option value="1">Once daily</option>
+            <option value="2">Twice daily</option>
+            <option value="3">Three times daily</option>
+            <option value="4">Four times daily</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+        <div class="form-group" id="customTimesGroup" style="display:none">
+          <label>Custom Times (comma separated)</label>
+          <input type="text" id="customTimes" placeholder="e.g., 08:00, 14:00, 21:00" />
+        </div>
+        <div id="timeInputs" class="time-inputs"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Start Date *</label><input type="date" id="medStart" /></div>
+          <div class="form-group"><label>End Date</label><input type="date" id="medEnd" /></div>
+        </div>
+        <div class="form-group"><label>With Food?</label>
+          <select id="medFood">
+            <option value="no">No preference</option>
+            <option value="before">Before food</option>
+            <option value="with">With food</option>
+            <option value="after">After food</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Refill Reminder (pills left)</label><input type="number" id="medRefill" value="7"
+            min="1" /></div>
+        <div class="form-group"><label>Current Supply (pills)</label><input type="number" id="medSupply" value="30"
+            min="1" /></div>
+        <div class="form-group"><label>Notes</label><textarea id="medNotes"
+            placeholder="Special instructions, side effects to watch for..." rows="3"></textarea></div>
+        <div class="form-group"><label>Color</label>
+          <div class="color-picker" id="medColorPicker"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('addMedModal')">Cancel</button>
+        <button class="btn-primary" onclick="saveMedication()">Save Medication</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Caregiver Modal -->
+  <div class="modal-backdrop" id="addCaregiverModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Caregiver</h3>
+        <button onclick="closeModal('addCaregiverModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group"><label>Name *</label><input type="text" id="cgName"
+            placeholder="Caregiver's full name" /></div>
+        <div class="form-group"><label>Relationship</label>
+          <select id="cgRelation">
+            <option>Parent</option>
+            <option>Spouse</option>
+            <option>Child</option>
+            <option>Doctor</option>
+            <option>Nurse</option>
+            <option>Friend</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Email</label><input type="email" id="cgEmail"
+            placeholder="caregiver@email.com" /></div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="cgPhone" placeholder="+91 XXXXX XXXXX" />
+        </div>
+        <div class="form-group">
+          <div class="toggle-row">
+            <div><label>Notify on missed dose</label></div>
+            <label class="toggle"><input type="checkbox" id="cgNotify" checked /><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('addCaregiverModal')">Cancel</button>
+        <button class="btn-primary" onclick="saveCaregiver()">Add Caregiver</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dose Confirm Modal (with Snooze Mechanism) -->
+  <div class="modal-backdrop" id="doseModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="doseModalTitle">Log Dose</h3>
+        <button onclick="closeModal('doseModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body dose-modal-body">
+        <div class="dose-med-icon" id="doseMedIcon"><i class="fa-solid fa-pills"></i></div>
+        <p id="doseModalMed" class="dose-modal-name"></p>
+        <p id="doseModalInfo" class="dose-modal-info"></p>
+      </div>
+      <div class="modal-footer dose-footer">
+        <button class="btn-taken" onclick="logDose('taken')"><i class="fa-solid fa-check"></i> Taken</button>
+        <div class="snooze-wrapper">
+          <button class="btn-snooze" onclick="snoozeCurrentDose(30)"><i class="fa-solid fa-clock"></i> Snooze 30m</button>
+          <button class="btn-snooze-dropdown" onclick="toggleSnoozeMenu(event)"><i class="fa-solid fa-caret-down"></i></button>
+          <div class="snooze-menu" id="snoozeMenu">
+            <div onclick="snoozeCurrentDose(15)"><i class="fa-solid fa-clock-rotate-left"></i> 15 Minutes</div>
+            <div onclick="snoozeCurrentDose(30)"><i class="fa-solid fa-clock-rotate-left"></i> 30 Minutes</div>
+            <div onclick="snoozeCurrentDose(60)"><i class="fa-solid fa-clock-rotate-left"></i> 1 Hour</div>
+            <div onclick="snoozeCurrentDose(120)"><i class="fa-solid fa-clock-rotate-left"></i> 2 Hours</div>
+          </div>
+        </div>
+        <button class="btn-skipped" onclick="logDose('skipped')"><i class="fa-solid fa-forward"></i> Skip</button>
+        <button class="btn-missed" onclick="logDose('missed')"><i class="fa-solid fa-xmark"></i> Missed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Emergency Caregiver SOS Modal (5-second cancelable countdown) -->
+  <div class="modal-backdrop" id="sosModal">
+    <div class="modal modal-sm sos-modal-content">
+      <div class="sos-icon-pulse"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h2 class="sos-title">Emergency SOS Alert</h2>
+      <p class="sos-subtitle" id="sosStatusText">Broadcasting distress alert with GPS location to all caregivers in:</p>
+      
+      <div class="sos-countdown-circle" id="sosCountdownCircle">
+        <span class="countdown-number" id="sosCountdownNumber">5</span>
+      </div>
+
+      <div class="sos-actions-row">
+        <button class="btn-cancel-sos" id="btnCancelSos" onclick="cancelSOS()">
+          <i class="fa-solid fa-xmark"></i> CANCEL ALERT
+        </button>
+        <button class="btn-dispatch-now" id="btnDispatchNow" onclick="dispatchSOSImmediately()">
+          <i class="fa-solid fa-paper-plane"></i> Send Now
+        </button>
+      </div>
+
+      <!-- Dispatched summary (shown after timer expires) -->
+      <div id="sosDispatchedSummary" style="display:none;" class="sos-dispatched-box">
+        <div class="alert-success-text"><i class="fa-solid fa-circle-check"></i> Caregivers notified with current GPS coordinates!</div>
+        <div id="sosCaregiverListDispatched" class="sos-cg-list"></div>
+        <div class="direct-emergency-call-row">
+          <a href="tel:911" class="btn-dial-emergency"><i class="fa-solid fa-phone"></i> Call Emergency (911)</a>
+          <a href="tel:112" class="btn-dial-emergency"><i class="fa-solid fa-phone"></i> Call 112</a>
+        </div>
+        <button class="btn-secondary mt-16" onclick="closeModal('sosModal')" style="width:100%;">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- One-Tap Prescription Refill Modal -->
+  <div class="modal-backdrop" id="refillModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-truck-fast"></i> One-Tap Refill Requisition</h3>
+        <button onclick="closeModal('refillModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="refill-med-card" id="refillMedCard">
+          <div class="refill-med-icon"><i class="fa-solid fa-capsules"></i></div>
+          <div>
+            <h4 id="refillMedName">Metformin 500mg</h4>
+            <p id="refillMedSupplyText">Current Supply: 5 pills left (Threshold: 7)</p>
+          </div>
+        </div>
+        <div class="form-group mt-16">
+          <label>Target Pharmacy / Caregiver Contact</label>
+          <input type="text" id="refillRecipientInput" value="Apollo Pharmacy (Tel: +91 98765 22222)" />
+        </div>
+        <div class="form-group">
+          <label>Prescription / Rx Reference #</label>
+          <input type="text" id="refillRxNumberInput" value="RX-98234-A" />
+        </div>
+        <div class="form-group">
+          <label>Refill Quantity (pills)</label>
+          <input type="number" id="refillQuantityInput" value="30" min="10" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('refillModal')">Cancel</button>
+        <button class="btn-primary" onclick="confirmRefillOrder()"><i class="fa-solid fa-paper-plane"></i> Dispatch Refill Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share with Doctor Modal (No-Login Shareable Link & QR Code) -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-share-nodes"></i> Shareable Healthcare Provider Summary</h3>
+        <button onclick="closeModal('shareModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p class="share-info-text">
+          Generate an encrypted, read-only link that healthcare professionals can open <strong>without creating an account or logging in</strong>.
+        </p>
+
+        <div class="share-link-box">
+          <input type="text" id="shareableLinkInput" readonly value="" />
+          <button class="btn-copy-link" onclick="copyDoctorLink()"><i class="fa-solid fa-copy"></i> Copy</button>
+        </div>
+
+        <div class="qr-code-section">
+          <div class="qr-box" id="qrcodeContainer"></div>
+          <p class="qr-hint">Your physician can scan this QR code directly with their phone or tablet camera during consultations.</p>
+        </div>
+
+        <div class="form-row mt-16">
+          <div class="form-group">
+            <label>Link Expiration</label>
+            <select id="shareLinkExpiry">
+              <option value="24h">24 Hours</option>
+              <option value="7d" selected>7 Days</option>
+              <option value="30d">30 Days</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Access Scope</label>
+            <select id="shareScope">
+              <option value="full">Full (Meds + Vitals + Adherence)</option>
+              <option value="meds_only">Medications List Only</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a id="btnOpenDoctorView" href="/pages/shared_summary.html" target="_blank" class="btn-secondary"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open Doctor View</a>
+        <button class="btn-primary" onclick="closeModal('shareModal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Family Dependent Profile Modal (Multi-Profile Support) -->
+  <div class="modal-backdrop" id="addProfileModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-user-plus"></i> Add Family Profile</h3>
+        <button onclick="closeModal('addProfileModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Dependent / Family Member Name *</label>
+          <input type="text" id="newProfileName" placeholder="e.g. Eleanor Doe" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Relationship</label>
+            <select id="newProfileRelation">
+              <option value="Parent">Parent (Mother/Father)</option>
+              <option value="Child">Child / Dependent</option>
+              <option value="Spouse">Spouse / Partner</option>
+              <option value="Grandparent">Grandparent</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Age</label>
+            <input type="number" id="newProfileAge" value="68" min="1" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Avatar Color</label>
+          <div class="color-picker" id="profileColorPicker"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('addProfileModal')">Cancel</button>
+        <button class="btn-primary" onclick="saveNewProfile()"><i class="fa-solid fa-check"></i> Create Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log Health Vital Modal (Daily Metrics Tracker) -->
+  <div class="modal-backdrop" id="addVitalModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-heart-pulse"></i> Log Daily Health Metric</h3>
+        <button onclick="closeModal('addVitalModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="vital-type-toggle">
+          <button class="vital-toggle-btn active" id="btnVitalBP" onclick="switchVitalForm('bp')">
+            <i class="fa-solid fa-heart"></i> Blood Pressure
+          </button>
+          <button class="vital-toggle-btn" id="btnVitalGlucose" onclick="switchVitalForm('glucose')">
+            <i class="fa-solid fa-droplet"></i> Blood Glucose
+          </button>
+        </div>
+
+        <!-- BP Form Fields -->
+        <div id="vitalBPFields">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Systolic (mmHg) *</label>
+              <input type="number" id="vitalSystolic" placeholder="120" min="50" max="250" />
+            </div>
+            <div class="form-group">
+              <label>Diastolic (mmHg) *</label>
+              <input type="number" id="vitalDiastolic" placeholder="80" min="30" max="150" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Pulse (bpm)</label>
+              <input type="number" id="vitalPulse" placeholder="72" min="40" max="200" />
+            </div>
+            <div class="form-group">
+              <label>Context</label>
+              <select id="vitalBPContext">
+                <option value="Resting Morning">Resting Morning</option>
+                <option value="Resting Evening">Resting Evening</option>
+                <option value="Post-Medication">Post-Medication</option>
+                <option value="Post-Exercise">Post-Exercise</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Glucose Form Fields -->
+        <div id="vitalGlucoseFields" style="display:none;">
+          <div class="form-group">
+            <label>Blood Glucose Reading (mg/dL) *</label>
+            <input type="number" id="vitalGlucoseVal" placeholder="95" min="20" max="600" />
+          </div>
+          <div class="form-group">
+            <label>Measurement Context</label>
+            <select id="vitalGlucoseContext">
+              <option value="Fasting">Fasting (Before Breakfast)</option>
+              <option value="2h Post-Meal">2 Hours Post-Meal</option>
+              <option value="Random / Pre-Meal">Pre-Meal / Random</option>
+              <option value="Bedtime">Bedtime</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('addVitalModal')">Cancel</button>
+        <button class="btn-primary" onclick="saveVitalEntry()"><i class="fa-solid fa-check"></i> Save Reading</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drug Interaction Details Modal -->
+  <div class="modal-backdrop" id="interactionModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-shield-halved"></i> Drug-Drug Interaction Safety Review</h3>
+        <button onclick="closeModal('interactionModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="interactionModalList" class="interaction-items-container"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" onclick="closeModal('interactionModal')">Understood</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Streak Celebration Modal (Visual Motivational Cue) -->
+  <div class="modal-backdrop" id="streakModal">
+    <div class="modal modal-sm celebration-modal-content">
+      <div class="celebration-badge-icon"><i class="fa-solid fa-fire-flame-curved"></i></div>
+      <h2 class="celebration-title" id="celebrationTitle">Streak Milestone Unlocked!</h2>
+      <p class="celebration-message" id="celebrationMsg">You've reached a 7-day adherence milestone! Keep up the healthy habit.</p>
+      <div class="celebration-stats-pill" id="celebrationPill">🔥 7 Days Consecutive</div>
+      <button class="btn-primary mt-20" onclick="closeModal('streakModal')">Awesome!</button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- External Libraries for Advanced Features: Chart.js, Tesseract.js (OCR), Confetti (Gamification), QRCode.js (Doctor Link) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/ai.js"></script>
+</body>
+
+</html>

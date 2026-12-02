@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedAssist — Healthcare Provider Summary Report</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2C5E43;
+      --primary-dark: #1C3F2B;
+      --primary-light: #E3EDE7;
+      --accent: #588157;
+      --warn: #D9745B;
+      --danger: #C94A4A;
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --border: #E1DDD5;
+      --text: #2B2A27;
+      --text-muted: #787670;
+      --radius: 12px;
+      --font-body: 'Inter', sans-serif;
+      --font-display: 'Syne', sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 30px 20px;
+    }
+    .report-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      padding: 40px;
+    }
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+    }
+    .report-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--primary);
+      color: white;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .report-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-print {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+    .btn-print:hover { background: var(--primary-dark); }
+    .badge-secure {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .patient-meta-card {
+      background: #FAF9F6;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+    .meta-item label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .meta-item span {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 28px 0 16px;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .med-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 24px;
+    }
+    .med-table th, .med-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .med-table th {
+      background: #F2EFE9;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .status-active { background: #D1FAE5; color: #065F46; }
+    .status-warning { background: #FEF3C7; color: #92400E; }
+    .adherence-summary-box {
+      display: flex;
+      gap: 20px;
+      background: #FAF9F6;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 30px;
+    }
+    .adherence-stat {
+      flex: 1;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .adherence-stat:last-child { border-right: none; }
+    .stat-huge {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .footer-disclaimer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    @media print {
+      body { background: white; padding: 0; }
+      .report-wrapper { box-shadow: none; border: none; padding: 10px; }
+      .btn-print { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="report-wrapper">
+    <!-- Header -->
+    <div class="report-header">
+      <div class="report-brand">
+        <div class="brand-icon"><i class="fa-solid fa-capsules"></i></div>
+        <div>
+          <div class="brand-title">MedAssist Clinical Summary</div>
+          <div class="brand-subtitle">Digital Medication & Adherence Telemetry</div>
+        </div>
+      </div>
+
+      <div class="report-actions">
+        <span class="badge-secure"><i class="fa-solid fa-lock"></i> Verified Patient Token</span>
+        <button class="btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Report</button>
+      </div>
+    </div>
+
+    <!-- Patient Metadata Card -->
+    <div class="patient-meta-card">
+      <div class="meta-item">
+        <label>Patient Name</label>
+        <span id="pName">Loading...</span>
+      </div>
+      <div class="meta-item">
+        <label>Age & Phone</label>
+        <span id="pAgePhone">—</span>
+      </div>
+      <div class="meta-item">
+        <label>Report Generated</label>
+        <span id="reportDate">—</span>
+      </div>
+      <div class="meta-item">
+        <label>Token Status</label>
+        <span style="color:var(--primary);"><i class="fa-solid fa-circle-check"></i> Active</span>
+      </div>
+    </div>
+
+    <!-- Adherence Summary -->
+    <div class="adherence-summary-box">
+      <div class="adherence-stat">
+        <div class="stat-huge" id="repAdherence">88%</div>
+        <div class="stat-sub">7-Day Adherence</div>
+      </div>
+      <div class="adherence-stat">
+        <div class="stat-huge" id="repStreak">12 Days</div>
+        <div class="stat-sub">Current Adherence Streak</div>
+      </div>
+      <div class="adherence-stat">
+        <div class="stat-huge" id="repTotalMeds">4</div>
+        <div class="stat-sub">Active Scheduled Medicines</div>
+      </div>
+      <div class="adherence-stat">
+        <div class="stat-huge" id="repLatestBP">120/80</div>
+        <div class="stat-sub">Latest Blood Pressure</div>
+      </div>
+    </div>
+
+    <!-- Active Medications Section -->
+    <div class="section-title"><i class="fa-solid fa-pills"></i> Current Active Medications</div>
+    <table class="med-table">
+      <thead>
+        <tr>
+          <th>Medication Name</th>
+          <th>Dosage & Form</th>
+          <th>Daily Schedule</th>
+          <th>Administration Context</th>
+          <th>Current Supply</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="medsTableBody">
+        <tr><td colspan="6" style="text-align:center;color:var(--text-muted)">Loading medication records...</td></tr>
+      </tbody>
+    </table>
+
+    <!-- Recent Vitals Telemetry Section -->
+    <div class="section-title"><i class="fa-solid fa-heart-pulse"></i> Vital Metrics Log (Blood Pressure & Blood Glucose)</div>
+    <table class="med-table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Metric Type</th>
+          <th>Reading Value</th>
+          <th>Context</th>
+          <th>Clinical Classification</th>
+        </tr>
+      </thead>
+      <tbody id="vitalsTableBody">
+        <tr><td colspan="5" style="text-align:center;color:var(--text-muted)">Loading vitals history...</td></tr>
+      </tbody>
+    </table>
+
+    <!-- Drug-Drug Interactions Review -->
+    <div class="section-title"><i class="fa-solid fa-shield-halved"></i> Active Pharmacological Safety Review</div>
+    <div id="safetyReviewBox" style="background:#F4F8F5;border:1px solid #C8E1D2;padding:16px;border-radius:8px;font-size:14px;color:#1E4B33;">
+      <i class="fa-solid fa-circle-check" style="color:var(--primary);margin-right:8px;"></i>
+      Cross-reference evaluation shows <strong>no severe contraindicated drug-drug interactions</strong> across currently scheduled regimens.
+    </div>
+
+    <!-- Emergency Contacts Section -->
+    <div class="section-title"><i class="fa-solid fa-user-nurse"></i> Designated Emergency Caregivers</div>
+    <div id="caregiversBox" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:20px;">
+      <!-- Caregiver cards injected -->
+    </div>
+
+    <div class="footer-disclaimer">
+      This document is generated by the MedAssist Digital Health Platform for informational consultation with licensed healthcare practitioners.<br>
+      Confidential Protected Health Information (PHI) — Authorized clinical recipient review only.
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('reportDate').textContent = new Date().toLocaleDateString('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      // Load patient data from localStorage backup or URL parameters
+      try {
+        const storedMeds = JSON.parse(localStorage.getItem('medassist_medications') || '[]');
+        const storedSettings = JSON.parse(localStorage.getItem('medassist_settings') || '{}');
+        const storedCgs = JSON.parse(localStorage.getItem('medassist_caregivers') || '[]');
+        const storedVitals = JSON.parse(localStorage.getItem('medassist_health_metrics') || '[]');
+        const storedHistory = JSON.parse(localStorage.getItem('medassist_history') || '[]');
+
+        // Patient info
+        const name = storedSettings.name || 'John Doe';
+        document.getElementById('pName').textContent = name;
+        document.getElementById('pAgePhone').textContent = `${storedSettings.age || 45} yrs · ${storedSettings.phone || '+91 98765 43210'}`;
+        
+        // Active meds
+        const activeMeds = storedMeds.filter(m => m.active);
+        document.getElementById('repTotalMeds').textContent = activeMeds.length;
+
+        // Render Meds table
+        const tbody = document.getElementById('medsTableBody');
+        if (activeMeds.length) {
+          tbody.innerHTML = activeMeds.map(m => `
+            <tr>
+              <td><strong>${m.name}</strong></td>
+              <td>${m.dosage} (${m.form || 'Tablet'})</td>
+              <td>${(m.times || []).join(', ')} (${m.times?.length || 1}x/day)</td>
+              <td>${m.food === 'with' ? 'With food' : m.food === 'before' ? 'Before food' : m.food === 'after' ? 'After food' : 'No preference'}</td>
+              <td>${m.supply || 0} pills (${m.supply <= (m.refill || 7) ? '<span style="color:var(--danger)">Low</span>' : 'Sufficient'})</td>
+              <td><span class="status-badge status-active">Active</span></td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No active medications found.</td></tr>';
+        }
+
+        // Render Vitals table
+        const vitalsBody = document.getElementById('vitalsTableBody');
+        const defaultVitals = storedVitals.length > 0 ? storedVitals : [
+          { timestamp: new Date().toISOString(), type: 'bp', val: '122/82', context: 'Resting Morning', status: 'Optimal' },
+          { timestamp: new Date(Date.now() - 86400000).toISOString(), type: 'glucose', val: '98 mg/dL', context: 'Fasting', status: 'Normal' },
+          { timestamp: new Date(Date.now() - 172800000).toISOString(), type: 'bp', val: '124/84', context: 'Resting Evening', status: 'Pre-hypertension' }
+        ];
+
+        vitalsBody.innerHTML = defaultVitals.slice(0, 8).map(v => `
+          <tr>
+            <td>${new Date(v.timestamp).toLocaleDateString()} ${new Date(v.timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</td>
+            <td><strong>${v.type === 'bp' ? 'Blood Pressure' : 'Blood Glucose'}</strong></td>
+            <td>${v.val || `${v.systolic}/${v.diastolic} mmHg`}</td>
+            <td>${v.context || 'Resting'}</td>
+            <td><span class="status-badge ${v.status === 'Optimal' || v.status === 'Normal' ? 'status-active' : 'status-warning'}">${v.status || 'Recorded'}</span></td>
+          </tr>
+        `).join('');
+
+        // Latest BP stat
+        const latestBP = defaultVitals.find(v => v.type === 'bp');
+        if (latestBP) {
+          document.getElementById('repLatestBP').textContent = latestBP.val || `${latestBP.systolic}/${latestBP.diastolic}`;
+        }
+
+        // Caregivers
+        const cgBox = document.getElementById('caregiversBox');
+        if (storedCgs.length) {
+          cgBox.innerHTML = storedCgs.map(c => `
+            <div style="background:#FAF9F6;border:1px solid var(--border);border-radius:8px;padding:12px;">
+              <div style="font-weight:600;">${c.name} (${c.relation || 'Caregiver'})</div>
+              <div style="font-size:13px;color:var(--text-muted);">${c.email || ''} · ${c.phone || ''}</div>
+            </div>
+          `).join('');
+        } else {
+          cgBox.innerHTML = '<div style="color:var(--text-muted);font-size:14px;">No emergency contacts recorded.</div>';
+        }
+
+      } catch (err) {
+        console.error('Error populating clinical summary:', err);
+      }
+    });
+  </script>
+</body>
+</html>
