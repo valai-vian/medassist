@@ -600,30 +600,13 @@ app.use('/pages', express.static(path.join(__dirname, 'pages')));
 
 // Start Express Server
 const PORT = process.env.PORT || 8001;
-async function startServer() {
-    try {
-        await connectDB();
-        const server = app.listen(PORT, '0.0.0.0', () => {
-            console.log(`\n============================================================`);
-            console.log(`  MedAssist Node.js Server is running on port ${PORT}`);
-            console.log(`  Open in browser: http://localhost:${PORT}`);
-            console.log(`============================================================\n`);
-        }).on('error', (err) => {
-            if (err.code === 'EADDRINUSE') {
-                console.log(`\n============================================================`);
-                console.log(`  NOTICE: MedAssist server is already running on port ${PORT}.`);
-                console.log(`  Please navigate to http://127.0.0.1:${PORT} in your browser.`);
-                console.log(`============================================================\n`);
-                process.exit(0);
-            } else {
-                console.error('Express listen error:', err.message);
-                process.exit(1);
-            }
-        });
-    } catch (err) {
-        console.error('Failed to boot Node.js server:', err.message);
-        process.exit(1);
-    }
-}
+exit(1);
+// Start Express Server WITHOUT MongoDB
+
+app.listen(PORT, '0.0.0.0', () => {
+    console.log('MedAssist Server Started Successfully');
+    console.log('MongoDB: Disabled');
+    console.log(`Port: ${PORT}`);
+});
 
 startServer();
